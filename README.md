@@ -45,7 +45,13 @@ Because a child process cannot change the parent shell's working directory, jump
 cd "$(ezkl jump something)"
 ```
 
-Wrap this in a shell function (for example, `z`) so it is fast to type and automatically forgets directories that no longer exist.
+Wrap this in shell functions so it is fast to type. The suggested setup is:
+
+| Function | Runs | Purpose |
+| :--- | :--- | :--- |
+| `z` | `ezkl jump` | Jump to a remembered directory (and forget it if it no longer exists). |
+| `zz` | `ezkl remember` | Remember the current directory. |
+| `zzz` | `ezkl forget` | Forget the current directory. |
 
 ### Fish
 
@@ -65,6 +71,22 @@ function z
 end
 ```
 
+Add `~/.config/fish/functions/zz.fish`:
+
+```fish
+function zz
+    ezkl remember $argv
+end
+```
+
+Add `~/.config/fish/functions/zzz.fish`:
+
+```fish
+function zzz
+    ezkl forget $argv
+end
+```
+
 ### Bash / Zsh
 
 Add to `~/.bashrc` or `~/.zshrc`:
@@ -77,6 +99,14 @@ z() {
     if [ -n "$p" ]; then
         cd "$p" || ezkl forget "$p"
     fi
+}
+
+zz() {
+    ezkl remember "$@"
+}
+
+zzz() {
+    ezkl forget "$@"
 }
 ```
 
@@ -94,16 +124,21 @@ Examples:
 
 ```sh
 # Bookmark the current directory
-ezkl remember
+cd ~/code/ezkl
+zz              # same as: ezkl remember
 
 # Bookmark another directory
-ezkl remember ~/code/ezkl
+zz ~/code/other # same as: ezkl remember ~/code/other
 
 # Jump using your shell function
-z ezk
+z ezk           # cd ~/code/ezkl
 
-# Remove a bookmark
-ezkl forget ~/code/ezkl
+# Forget the current directory
+cd ~/code/ezkl
+zzz             # same as: ezkl forget
+
+# Forget another directory (works even if it was already deleted)
+zzz ~/code/other
 
 # Inspect all bookmarks
 ezkl list

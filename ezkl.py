@@ -151,8 +151,15 @@ class Paths:
     @staticmethod
     def get_pwd() -> None:
         """Resolve the current working directory, preserving symlinks when $PWD matches."""
-        cwd = getcwd()
         env_pwd = getenv("PWD")
+
+        try:
+            cwd = getcwd()
+        except OSError:
+            # The current directory was deleted; fall back to $PWD so that
+            # commands like 'forget' still work from inside it.
+            Paths.pwd = Paths.clean_path(env_pwd) if env_pwd else ""
+            return
 
         if env_pwd:
             try:
