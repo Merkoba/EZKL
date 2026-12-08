@@ -2,6 +2,7 @@
 from os import getcwd, getenv, replace, unlink
 from os.path import abspath, expanduser, isabs, join, normpath, samefile
 from pathlib import Path
+from shutil import which
 from subprocess import PIPE, Popen
 from sys import argv, stderr
 from tempfile import NamedTemporaryFile
@@ -323,6 +324,14 @@ def update_file() -> None:
         raise
 
 
+def rofi_available() -> bool:
+    """Return True if rofi is on PATH and a graphical display is available."""
+    if not which("rofi"):
+        return False
+
+    return bool(getenv("DISPLAY") or getenv("WAYLAND_DISPLAY"))
+
+
 def select_match(matches: MatchList) -> None:
     """Launch rofi to pick a match or forget an entry with Alt+1."""
     cmd = ["rofi", "-dmenu", "-p", "Select Match (Alt+1 Forget)"]
@@ -358,7 +367,7 @@ def jump() -> None:
         info("No path found")
         exit(1)
 
-    if len(matches.items) > 1 and not Args.auto_first:
+    if len(matches.items) > 1 and not Args.auto_first and rofi_available():
         select_match(matches)
     else:
         output(matches.first().path)

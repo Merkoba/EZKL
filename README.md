@@ -5,7 +5,7 @@ A lightweight, bookmark-based `z.sh` alternative for jumping to directories in t
 ## Requirements
 
 - **Python 3** (no external Python packages required)
-- **`rofi`** (optional — used to pick a directory when multiple remembered paths match)
+- **`rofi`** (optional — used to pick a directory when multiple remembered paths match; without it, the top-ranked match is used)
 
 ## Installation
 
@@ -153,6 +153,8 @@ When more than one remembered path matches, `rofi` opens so you can pick the des
 - **`Enter`** — Jump to the selected directory.
 - **`Alt+1`** — Forget the highlighted directory.
 - **`Esc`** — Cancel without changing directories.
+
+If `rofi` is not installed, or there is no graphical display (for example over SSH or on a VPS), `ezkl` skips `rofi` and jumps to the top-ranked match, as if `!` had been given.
 
 ## Chains
 
